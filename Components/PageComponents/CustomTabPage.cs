@@ -30,8 +30,8 @@ namespace Hades_Map_Editor.Components
             CreateMapPanel();
             CreatePropertiesPanel();
             CreateElementsPanel();
-            CreateAssetsPanel();
             CreateGroupsPanel();
+            CreateAssetsPanel();
         }
 
         public void Populate()

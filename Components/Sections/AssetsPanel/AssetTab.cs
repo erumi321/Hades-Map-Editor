@@ -1,96 +1,121 @@
 ﻿using Hades_Map_Editor.Data;
 using Hades_Map_Editor.Managers;
+using Hades_Map_Editor.Sections;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Net.NetworkInformation;
+using System.Security.Policy;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Hades_Map_Editor.AssetsSection
 {
-    public class AssetTab : TabPage, IComponent, IPaging
+    public class AssetTab : TabPage, IComponent
     {
         private List<Asset> assets;
         private int currentPage;
         private int maxRow = 5, maxColumn = 7, wsize = 100, hsize = 120;
         public AssetPanel[] assetsPanel;
-        public PagingComponent paging;
         private AssetPanel currentAsset;
+        AssetPanel selectedAssetPanel;
+        private Panel scrollPanel;
 
-        public AssetTab()
+        public AssetTab(List<Asset> data)
         {
+            this.assets = data;
+            selectedAssetPanel = null;
             Initialize();
             Populate();
             //properties = new ThingTextProperties(this, panel);
         }
         public void Initialize()
         {
+            scrollPanel = new Panel();
+            //scrollPanel. += new PaintEventHandler(AssetPanel_Paint);
+            scrollPanel.Dock = DockStyle.Fill;
+            scrollPanel.AutoScroll = true;
             currentPage = -1;
-            assetsPanel = new AssetPanel[maxRow * maxColumn];
-            
-            for (int i = 0; i < assetsPanel.Length; i++)
+            assetsPanel = new AssetPanel[assets.Count];
+
+            for (int i = 0; i < assets.Count; i++)
             {
-                AssetPanel panel = new AssetPanel();
+                AssetPanel panel = new AssetPanel(i);
                 assetsPanel[i] = panel;
+                assetsPanel[i].Visible = true;
+
                 panel.Size = new System.Drawing.Size(wsize, hsize);
                 panel.Location = new System.Drawing.Point((i % maxRow) * wsize, (i / maxRow) * hsize);
                 panel.BackColor = (i % 2 == 0) ? System.Drawing.Color.CadetBlue : System.Drawing.Color.Cornsilk;
-                Controls.Add(panel);
+                scrollPanel.Controls.Add(panel);
             }
-            paging = new PagingComponent(this);
-            Controls.Add(paging);
+
+            Controls.Add(scrollPanel);
         }
-        public void Populate()
+
+        public void LoadImages()
         {
+            var x = this.Handle;
+            Task.Run(() =>
+            {
+                BeginInvoke((Action)(() =>
+                {
+                    for (int i = 0; i < assets.Count; i++)
+                    {
+                        AssetPanel panel = assetsPanel[i];
+                        Asset a = assets[i];
+                        var y = assetsPanel[i].Handle;
+                        Console.WriteLine("Loading: " + i + " / " + assets.Count);
+                        Task.Run(() =>
+                        {
+                            panel.SetImage(a, new Size(wsize, wsize), true);
+                            panel.Refresh();
+                            this.Refresh();
+                            scrollPanel.Refresh();
+
+                        });
+                    }
+                }));
+            });
+
         }
-        public void LoadItems(List<Asset> assets)
+
+
+        public void SetCurrentAsset(Asset a)
         {
-            this.assets = assets;
-            GoToPage(0);            
-        }
-        public void GoToPage(int pageNumber)
-        {
-            if (pageNumber == currentPage)
+            Obstacle curObs = FormManager.GetInstance().GetPropertiesPanel().currentObstacle;
+
+            if (curObs == null)
             {
                 return;
             }
-            currentPage = pageNumber;
-            
-            var pageCapacity = maxRow * maxColumn;
-            for (int i = 0; i < assetsPanel.Length; i++) {
-                var index = currentPage * pageCapacity + i;
-                if (index< assets.Count-1)
-                {
-                    assetsPanel[i].Visible = true;
-                    assetsPanel[i].SetImage(assets[index].name, assets[index].GetImage(new Size(wsize, wsize)));
-                }
-                else
-                {
-                    assetsPanel[i].Visible = false;
-                }
-            }
-            paging.GoToPage(currentPage, assets.Count/ pageCapacity);
+            curObs.SetAsset(a);
+            MapPanel map = FormManager.GetInstance().GetMapPanel();
+            map.RefreshObstacle(curObs.Id);
+            map.FocusOff();
+            map.FocusOn(curObs.Id);
         }
 
-        public int GetCurrentPage()
+        public void Populate()
         {
-            return currentPage;
         }
+
         public void SelectAsset(AssetPanel selected)
         {
-            if(currentAsset != null)
-            {
-                currentAsset.Unselect();
-            }
-            foreach (var panel in assetsPanel)
-            {
-                if(panel == selected){
-                    currentAsset = panel;
-                    break;
-                }
-            }
+            //if(currentAsset != null)
+            //{
+            //    currentAsset.Unselect();
+            //}
+            //foreach (var panel in assetsPanel)
+            //{
+            //    if(panel == selected){
+            //        currentAsset = panel;
+            //        break;
+            //    }
+            //}
         }
         /*public void Select(int selectedId)
 {

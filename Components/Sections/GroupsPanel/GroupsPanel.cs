@@ -34,7 +34,7 @@ namespace Hades_Map_Editor.Sections
         }
         public void Initialize()
         {
-            this.Size = new System.Drawing.Size(400, 500);
+            //this.Size = new System.Drawing.Size(400, 500);
             BackColor = System.Drawing.Color.Beige;
             Dock = DockStyle.Fill;
 

@@ -137,7 +137,7 @@ namespace Hades_Map_Editor.Managers
                 
                 if (mapPath == null)
                 {
-                    return _projectData;
+                    return null;
                 }
             }
             if (thingPath == "")
@@ -146,7 +146,7 @@ namespace Hades_Map_Editor.Managers
 
                 if (thingPath == null)
                 {
-                    return _projectData;
+                    return null;
                 }
             }
             using (StreamReader r = new StreamReader(mapPath))

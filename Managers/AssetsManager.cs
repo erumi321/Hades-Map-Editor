@@ -71,17 +71,20 @@ namespace Hades_Map_Editor.Managers
                     Dictionary<AssetType, Dictionary<string, Asset>> biomeAssets = new Dictionary<AssetType, Dictionary<string, Asset>>();
                     assets.biomes.Add(directory, biomeAssets);
                     var assetFiles = Directory.GetFiles(manifestPath);
+                    int dupe = 0;
                     foreach (var assetFile in assetFiles)
                     {
+
                         using (StreamReader r = new StreamReader(assetFile))
                         {
                             string json = r.ReadToEnd();
                             var asset = JsonConvert.DeserializeObject<RawAtlasJson>(json);
-                            asset.AppendAssets(biomeAssets);
+                            asset.AppendAssets(biomeAssets, assets.biomes);
                             formManager.GetBottomMenu().SetStatuts(asset.name);
                         }
                     }
                 }
+
                 SaveManager saveManager = SaveManager.GetInstance();
                 saveManager.SaveAssets(assets);
                 this.assets = assets;

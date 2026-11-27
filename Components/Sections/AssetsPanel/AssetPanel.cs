@@ -13,19 +13,23 @@ namespace Hades_Map_Editor.AssetsSection
 {
     public class AssetPanel : Panel, IComponent
     {
+        private Asset _asset;
+        public int index;
         PictureBox picture;
         Label name;
         public bool isSelected = false;
         ContextMenu assetContextMenu;
         MenuItem create, replace;
-        public AssetPanel()
+        public AssetPanel(int index)
         {
+            this.index = index;
             Initialize();
             Populate();
             //properties = new ThingTextProperties(this, panel);
         }
         public void Initialize()
         {
+
             name = new Label();
             name.Dock = DockStyle.Bottom;
             picture = new PictureBox();
@@ -43,46 +47,33 @@ namespace Hades_Map_Editor.AssetsSection
         {
             picture.Click += (s, e) => AssetPanel_Click(s, e);
             name.Click += (s, e) => AssetPanel_Click(s, e);
-            picture.Paint += (s, e) => AssetPanel_Paint(s, e);
-            name.Paint += (s, e) => AssetPanel_Paint(s, e);
+            //picture.Paint += (s, e) => AssetPanel_Paint(s, e);
+            //name.Paint += (s, e) => AssetPanel_Paint(s, e);
             
             picture.ContextMenu = assetContextMenu;
 
             create.Click += (s, e) => AssetContextMenu_Click(s, e);
         }
-        public void SetImage(string name, Image image)
+        public void SetImage(Asset a, Size s, bool refresh)
         {
-            this.name.Text = name;
-            picture.Image = image;
-            picture.Refresh();
+            this._asset = a;
+            this.name.Text = a.name;
+            picture.Image = a.GetImage(s);
+            if (refresh)
+            {
+                picture.Refresh();
+                name.Refresh();
+                this.Refresh();
+            }
         }
 
         private void AssetPanel_Click(object sender, EventArgs e)
         {
+            FormManager.GetInstance().GetAssetsPanel().GetCurrentTab().SetCurrentAsset(_asset);
         }
         private void AssetContextMenu_Click(object sender, EventArgs e)
         {
             FormManager formManager = FormManager.GetInstance();
-        }
-        public void Unselect()
-        {
-            isSelected = false;
-            Refresh();
-        }
-        private void AssetPanel_Paint(object sender, PaintEventArgs e)
-        {
-            if (isSelected)
-            {
-                int thickness = 2;//it's up to you
-                int halfThickness = thickness / 2;
-                using (Pen p = new Pen(System.Drawing.Color.Black, thickness))
-                {
-                    e.Graphics.DrawRectangle(p, new Rectangle(halfThickness,
-                                                              halfThickness,
-                                                              ClientSize.Width - thickness,
-                                                              ClientSize.Height - thickness));
-                }
-            }
         }
         private void AssetPanel_MouseDown(object sender, System.Windows.Forms.MouseEventArgs e)
         {

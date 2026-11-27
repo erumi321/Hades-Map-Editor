@@ -79,10 +79,10 @@ namespace Hades_Map_Editor.MapSection
             obstacleImages.Clear();
             canvas.Size = new Size(7000, 7000);
 
-            if (groupOrdering != null)
+            if (groupOrdering != null && listOfLoadedAssets.Count > 0)
             {
                 //load the obstacle ids into obstacleOrder so painting works in the correct order
-                List<Obstacle> sortedObstacles = listOfLoadedAssets.OrderByDescending(o => -1 * groupOrdering[o.GroupNames[0]])/*.ThenBy(o => o.UseBoundsForSortArea == true? o.Location.Y : 0)*/.ToList();
+                List<Obstacle> sortedObstacles = listOfLoadedAssets.OrderByDescending(o => -1 * groupOrdering[o.GroupNames[0]]).ThenBy(o => o.UseBoundsForSortArea == true? o.Location.Y : 0).ToList();
 
                 List<int> beenAttached = new List<int>();
 
@@ -310,6 +310,8 @@ namespace Hades_Map_Editor.MapSection
             {
                 e.Graphics.DrawRectangle(magentaPen, selectRect.X, selectRect.Y, selectRect.Width, selectRect.Height);
             }
+
+            magentaPen.Dispose();
         }
         public void SetSelect(Obstacle obs)
         {

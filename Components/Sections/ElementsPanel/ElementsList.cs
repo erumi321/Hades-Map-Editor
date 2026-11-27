@@ -38,6 +38,10 @@ namespace Hades_Map_Editor.ElementsSection
         {
             FormManager formManager = FormManager.GetInstance();
             ListBox listBox = (ListBox)sender;
+            if (listBox.SelectedIndex == -1)
+            {
+                return;
+            }
             Obstacle obs = listBoxIndex[listBox.SelectedIndex];
             Console.WriteLine(obs.Id);
             formManager.GetPropertiesPanel().FocusOn(obs.Id);

@@ -22,13 +22,38 @@ namespace Hades_Map_Editor
         {
             return name.Split('\\').Last();
         }
-        public void AppendAssets(Dictionary<AssetType, Dictionary<string, Asset>> assets)
+        public void AppendAssets(Dictionary<AssetType, Dictionary<string, Asset>> assets, Dictionary<string, Dictionary<AssetType, Dictionary<string, Asset>>> biomes)
         {
             if (subAtlases != null && subAtlases.Count > 0){
                 MapAssetCommon parent = new MapAssetCommon(this);
                 foreach (var assetSub in subAtlases)
                 {
                     Asset asset =  new Asset(parent, assetSub, false);
+
+                    bool fail = false;
+
+                    foreach (var biomeKVP in biomes)
+                    {
+                        foreach (KeyValuePair<AssetType, Dictionary<string, Asset>> innerKVP in biomeKVP.Value)
+                        {
+                            if (innerKVP.Value.ContainsKey(asset.name))
+                            {
+                                fail = true;
+                                break;
+                            }
+                        }
+
+                        if (fail)
+                        {
+                            break;
+                        }
+                    }
+
+                    if (fail)
+                    {
+                        continue;
+                    }
+
                     if (!assets.ContainsKey(asset.type))
                     {
                         Dictionary<string, Asset> list = new Dictionary<string, Asset>();

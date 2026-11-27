@@ -1,6 +1,7 @@
 ﻿using Hades_Map_Editor.AssetsSection;
 using Hades_Map_Editor.Data;
 using Hades_Map_Editor.Managers;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -41,7 +42,7 @@ namespace Hades_Map_Editor.Sections
             assetsTabControl = new TabControl();
             assetsTabControl.Dock = DockStyle.Fill;
             Controls.Add(assetsTabControl);
-            
+
             //BorderStyle = BorderStyle.FixedSingle;
             //SetAutoScrollMargin(0, 0);
         }
@@ -67,41 +68,46 @@ namespace Hades_Map_Editor.Sections
         }*/
         public void GetData()
         {
-            //await Task.Factory.StartNew(() =>
+            //Task.Factory.StartNew(() =>
             //{
-                loadingLabel.Text = "Loading...";
-                loadingLabel.Visible = true;
-                //WRITING A FILE OR SOME SUCH THINGAMAGIG
-                Console.WriteLine("Start Assets");
-                AssetsManager assetsManager = AssetsManager.GetInstance();
-                Dictionary<string, Dictionary<AssetType, Dictionary<string, Asset>>> biomes = assetsManager.GetAssets();
-                if (biomes != null && biomes.Count != 0)
-                {
-                    int count = 0;
-                    foreach (var biome in biomes)
-                    {
-                        if (biome.Value.ContainsKey(AssetType.Tilesets))
-                        {
-                            AssetTab assetTab = new AssetTab();
-                            assetTab.Text = biome.Key;
-                            assetTab.LoadItems(biome.Value[AssetType.Tilesets].Values.ToList());
+            loadingLabel.Text = "Loading...";
+            loadingLabel.Visible = true;
+            //WRITING A FILE OR SOME SUCH THINGAMAGIG
+            Console.WriteLine("Start Assets");
+            AssetsManager assetsManager = AssetsManager.GetInstance();
+            Dictionary<string, Dictionary<AssetType, Dictionary<string, Asset>>> biomes = assetsManager.GetAssets();
 
-                            assetsTabControl.Controls.Add(assetTab);
-                            count++;
-                        }
-                        if(count > 10)
-                        {
-                            break;
-                        }
-                    }
-                    loadingLabel.Visible = false;
-                }
-                else
+            List<AssetTab> tabs = new List<AssetTab>();
+
+            if (biomes != null && biomes.Count != 0)
+            {
+                foreach (var biome in biomes)
                 {
-                    loadingLabel.Text = "No Assets detected. \n Try compiling.";
-                    loadingLabel.Visible = true;
+                    if (biome.Value.ContainsKey(AssetType.Tilesets))
+                    {
+                        AssetTab assetTab = new AssetTab(biome.Value[AssetType.Tilesets].Values.ToList());
+                        assetTab.Text = biome.Key;
+
+                        tabs.Add(assetTab);
+
+                        assetsTabControl.Controls.Add(assetTab);
+                    }
                 }
-                Console.WriteLine("Loaded Assets");
+                loadingLabel.Visible = false;
+            }
+            else
+            {
+                loadingLabel.Text = "No Assets detected. \n Try compiling.";
+                loadingLabel.Visible = true;
+            }
+
+            foreach(AssetTab t in tabs)
+            {
+                t.LoadImages();
+            }
+
+            Console.WriteLine("Loaded Assets");
+
             //});
         }
 

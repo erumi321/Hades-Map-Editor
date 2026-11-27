@@ -69,7 +69,7 @@ namespace Hades_Map_Editor.Data
         private Point pTopLeft;
         private Point pOriginalSize;
 
-        private Image image;
+        public Image image;
 
         public Rectangle GetRect()
         {
@@ -133,6 +133,7 @@ namespace Hades_Map_Editor.Data
             }
             throw new Exception("Couldn't load image");
         }
+
     }
     public enum AssetType
     {

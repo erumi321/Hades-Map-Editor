@@ -17,7 +17,7 @@ namespace Hades_Map_Editor.Sections
         private ProjectData data;
         private Label noSelectionLabel;
         private Panel attributePanel;
-        private Obstacle currentObstacle;
+        public Obstacle currentObstacle;
         PropertyCheckbox activateAtRange, active, allowMovementReaction, causesOcculsion, clutter, collision, 
             createsShadows, drawVfxOnTop, flipHorizontal, flipVertical, ignoreGridManager, invert, stopsLight,
             useBoundsForSortArea;
@@ -157,14 +157,14 @@ namespace Hades_Map_Editor.Sections
                 mapPanel.RefreshObstacle(currentObstacle.Id);
                 mapPanel.FocusOn(currentObstacle.Id);
             });
-            name = new PropertyTextbox("Name", true, (string v) => {
+            name = new PropertyTextbox("Name", false/*, (string v) => {
                 if (v == currentObstacle.Name)
                 {
                     return;
                 }
                 currentObstacle.Name = v;
                 mapPanel.RefreshObstacle(currentObstacle.Id);
-            });
+            }*/);
             offsetZ = new PropertyDouble("Offset Z", true, (double v) => {
                 if (v == currentObstacle.OffsetZ)
                 {
