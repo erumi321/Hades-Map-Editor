@@ -58,6 +58,7 @@ namespace Hades_Map_Editor
             form.Controls.Add(bottomMenuStrip);
 
             //ProjectData projectData;
+
             SaveManager saveManager = SaveManager.GetInstance();
             List<string> projPaths = configManager.GetAllProjectPath();
             for (int i = 0; i < projPaths.Count(); i++)
@@ -70,11 +71,12 @@ namespace Hades_Map_Editor
                         saveManager.SetCurrentProject(projectData);
                     }
                     tabPage.CreateNewTabPage(projectData);
-                }catch(Exception e)
+                }
+                catch (Exception e)
                 {
                     Console.WriteLine(e.ToString());
                 }
-            }           
+            }
         }
     }
 }

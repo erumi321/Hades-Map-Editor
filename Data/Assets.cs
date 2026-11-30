@@ -122,7 +122,7 @@ namespace Hades_Map_Editor.Data
             }
             else
             {
-                return Utility.ResizeImage(image, size.Width, size.Height); ;
+                return Utility.ResizeImage(image, size.Width, size.Height);
             }
         }
         public Image LoadImage()

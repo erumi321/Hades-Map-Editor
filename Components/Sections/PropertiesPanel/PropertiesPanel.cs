@@ -155,7 +155,7 @@ namespace Hades_Map_Editor.Sections
                 currentObstacle.Location = new PointF(p.X, p.Y);
 
                 mapPanel.RefreshObstacle(currentObstacle.Id);
-                mapPanel.FocusOn(currentObstacle.Id);
+                mapPanel.FocusOnMove(currentObstacle.Id, true);
             });
             name = new PropertyTextbox("Name", false/*, (string v) => {
                 if (v == currentObstacle.Name)

@@ -62,7 +62,7 @@ namespace Hades_Map_Editor.PropertiesSection
             FormManager formManager = FormManager.GetInstance();
             Console.WriteLine(id);
             formManager.GetPropertiesPanel().FocusOn(id);
-            formManager.GetMapPanel().FocusOn(id);
+            formManager.GetMapPanel().FocusOnMove(id, true);
             formManager.GetElementsPanel().FocusOn(id);
         }
     }

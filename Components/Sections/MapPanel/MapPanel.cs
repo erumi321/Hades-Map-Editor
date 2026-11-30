@@ -104,15 +104,8 @@ namespace Hades_Map_Editor.Sections
         {
             Obstacle obs = data.mapThingData.GetFromId(id);
 
-
-            Size offset = canvas.GetOffset(obs.GetImageLocation());
-            //Size mapOffset = canvas.GetMapOffset();
-
             if (obs.HasAsset())
             {
-                //subtracting by 2040 centers the item within the middle of the screen, without the very top-left of the image is at (0,0) on the viewport
-                canvas.VerticalScroll.Value = (int)(Math.Max(Math.Min(offset.Height - 2040, canvas.VerticalScroll.Maximum), 0) * canvas.getCurrentScale());
-                canvas.HorizontalScroll.Value = (int)(Math.Max(Math.Min(offset.Width - 2040, canvas.HorizontalScroll.Maximum), 0) * canvas.getCurrentScale());
                 canvas.SetSelect(obs);
                 selectGroup = obs.GroupNames[0];
                 //PerformLayout();
@@ -123,6 +116,22 @@ namespace Hades_Map_Editor.Sections
             }
             canvas.Refresh();
             canvas.PerformLayout();
+        }
+        public void FocusOnMove(int id, bool doMove)
+        {
+            Obstacle obs = data.mapThingData.GetFromId(id);
+            Size offset = canvas.GetOffset(obs.GetImageLocation());
+            Asset asset;
+            if (obs.GetAsset(out asset))
+            {
+                //subtracting by 2040 centers the item within the middle of the screen, without the very top-left of the image is at (0,0) on the viewport
+                if (doMove)
+                {
+                    canvas.VerticalScroll.Value = (int)(Math.Max(Math.Min(offset.Height - 2040 + asset.rect.width / 2, canvas.VerticalScroll.Maximum), 0) * canvas.getCurrentScale());
+                    canvas.HorizontalScroll.Value = (int)(Math.Max(Math.Min(offset.Width - 2040 + asset.rect.height / 2, canvas.HorizontalScroll.Maximum), 0) * canvas.getCurrentScale());
+                }
+            }
+            FocusOn(id);
         }
         public void TryFocusOff(string groupName)
         {

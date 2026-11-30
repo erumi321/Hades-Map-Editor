@@ -22,6 +22,7 @@ namespace Hades_Map_Editor
             InitializeComponent();
             //FormBorderStyle = FormBorderStyle.None;
             WindowState = FormWindowState.Maximized;
+            this.DoubleBuffered = true;
 
             hmh = new HadesMapEditor(this);
         }

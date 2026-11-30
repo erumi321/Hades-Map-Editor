@@ -14,8 +14,10 @@ namespace Hades_Map_Editor.ElementsSection
     {
         ProjectData projectData;
         public Dictionary<int, Obstacle> listBoxIndex;
+        private bool IgnoreNextMove;
         public ElementsList(ProjectData projectData)
         {
+            IgnoreNextMove = false;
             this.projectData = projectData;
             Initialize();
             Populate();
@@ -45,7 +47,8 @@ namespace Hades_Map_Editor.ElementsSection
             Obstacle obs = listBoxIndex[listBox.SelectedIndex];
             Console.WriteLine(obs.Id);
             formManager.GetPropertiesPanel().FocusOn(obs.Id);
-            formManager.GetMapPanel().FocusOn(obs.Id);
+            formManager.GetMapPanel().FocusOnMove(obs.Id, !IgnoreNextMove);
+            IgnoreNextMove=false;
         }
         private void ElementsList_DrawItem(object sender, DrawItemEventArgs e)
         {
@@ -99,6 +102,7 @@ namespace Hades_Map_Editor.ElementsSection
             {
                 if(id == index.Value.Id)
                 {
+                    IgnoreNextMove = true;
                     SelectedIndex = index.Key;
                     break;
                 }

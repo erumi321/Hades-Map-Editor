@@ -101,12 +101,15 @@ namespace Hades_Map_Editor.Sections
                 loadingLabel.Visible = true;
             }
 
-            foreach(AssetTab t in tabs)
+            foreach (AssetTab t in tabs)
             {
+                Console.WriteLine("Loading:" + t.Name);
                 t.LoadImages();
             }
 
             Console.WriteLine("Loaded Assets");
+
+
 
             //});
         }

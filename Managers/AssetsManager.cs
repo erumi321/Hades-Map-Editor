@@ -21,6 +21,7 @@ namespace Hades_Map_Editor.Managers
         private Assets assets;
         private static AssetsManager _instance;
         private bool processOngoing;
+        public Dictionary<string, Image> tilesheets;
         public static AssetsManager GetInstance()
         {
             if (_instance == null)
@@ -34,6 +35,7 @@ namespace Hades_Map_Editor.Managers
             try
             {
                 assets = saveManager.LoadAssets();
+                tilesheets = new Dictionary<string, Image>();
             }
             catch (Exception e)
             {

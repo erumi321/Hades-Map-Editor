@@ -1,5 +1,6 @@
 ﻿using Hades_Map_Editor.Data;
 using Hades_Map_Editor.Managers;
+using Hades_Map_Editor.Sections;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,7 +18,7 @@ namespace Hades_Map_Editor.MapSection
 {
     public class MapCanvas : Panel, IComponent
     {
-        List<Obstacle> listOfLoadedAssets;
+        public List<Obstacle> listOfLoadedAssets;
         public Dictionary<string, int> groupOrdering;
         static int X = 200, Y = 200;
         float CurrentScale = 1.0f;
@@ -77,6 +78,7 @@ namespace Hades_Map_Editor.MapSection
         public void MapRefresh()
         {
             obstacleImages.Clear();
+            obstacleOrder.Clear();
             canvas.Size = new Size(7000, 7000);
 
             if (groupOrdering != null && listOfLoadedAssets.Count > 0)
@@ -126,15 +128,10 @@ namespace Hades_Map_Editor.MapSection
                     }
                 }
             }
-
             foreach (int id in obstacleOrder)
             {
                 LoadObstacle(id);
             }
-            
-
-
-            
             BackColor = System.Drawing.Color.Transparent;
         }
 
@@ -203,19 +200,14 @@ namespace Hades_Map_Editor.MapSection
         {
             FormManager formManager = FormManager.GetInstance();
 
-            IEnumerable<Obstacle> findResult = listOfLoadedAssets.Where(x => x.Id == obstacleId);
-            if (findResult.Count() == 0)
-            {
-                return;
-            }
-            Obstacle obs = findResult.First();
-
+            Obstacle obs = listOfLoadedAssets.FirstOrDefault(x => x.Id == obstacleId);
             Asset asset;
-            formManager.GetBottomMenu().SetStatuts(obs.Name);
-            if (!obs.Active || !obs.GetAsset(out asset) || obs.IsHidden())
+            if (obs == null || !obs.Active || obs.IsHidden() || !obs.GetAsset(out asset))
             {
                 return;
             }
+
+            formManager.GetBottomMenu().SetStatuts(obs.Name);
 
             Size size = obs.GetDimension();
 
@@ -231,7 +223,7 @@ namespace Hades_Map_Editor.MapSection
             //obsGraphic.ScaleTransform(CurrentScale, CurrentScale);
             //Transform colors based on obstacle color
             Color obsColor = obs.Color;
-            Tuple<int,int,int> obsHSV = ColorFromHSV(obs.Hue, obs.Saturation, obs.Value);
+            Tuple<int, int, int> obsHSV = ColorFromHSV(obs.Hue, obs.Saturation, obs.Value);
 
             ImageAttributes imageAttributes = new ImageAttributes();
             float[][] colorMatrixElements = {
@@ -254,8 +246,8 @@ namespace Hades_Map_Editor.MapSection
             Point imageLoc = obs.GetImageLocation();
             obstacleImages.Add(obs.Id, new Tuple<Image, Point, string>(bmp, new Point((int)(imageLoc.X), (int)(imageLoc.Y)), obs.GroupNames[0]));
 
-            //obsGraphic.Dispose();
-            
+            ////obsGraphic.Dispose();
+
         }
 
         private Rectangle GetObstacleRect(Obstacle obs)
@@ -419,15 +411,54 @@ namespace Hades_Map_Editor.MapSection
         }
         private void LeftMouseDown(System.Drawing.Point point)
         {
+            Obstacle closestObstacle = null;
             foreach (var obstacle in listOfLoadedAssets)
             {
                 Asset asset;
                 if (obstacle.GetAsset(out asset))
                 {
-                    //asset.rect.x
+                    if (data.hiddenGroups.Contains(obstacle.GroupNames[0]))
+                    {
+                        continue;
+                    }
+
+                    Rectangle obsRect = GetObstacleRect(obstacle);
+                    if (selectRect == obsRect)
+                    {
+                        continue;
+                    }
+
+                    if (obsRect.Contains(point))
+                    {
+                        if (closestObstacle == null)
+                        {
+                            closestObstacle = obstacle;
+                            continue;
+                        }
+                        if (groupOrdering[obstacle.GroupNames[0]] >= groupOrdering[closestObstacle.GroupNames[0]]) {
+                            if ((obstacle.UseBoundsForSortArea == true ? obstacle.Location.Y : 0) <= (closestObstacle.UseBoundsForSortArea == true ? closestObstacle.Location.Y : 0))
+                            {
+                                closestObstacle = obstacle;
+                            }
+                        }
+                    }
                 }
             }
-            Console.WriteLine("Left:" + point.ToString());
+
+            if (closestObstacle != null)
+            {
+                MapPanel map = FormManager.GetInstance().GetMapPanel();
+                map.FocusOff();
+                map.FocusOn(closestObstacle.Id);
+
+                FormManager formManager = FormManager.GetInstance();
+                formManager.GetPropertiesPanel().UnFocus();
+                formManager.GetPropertiesPanel().FocusOn(closestObstacle.Id);
+                formManager.GetElementsPanel().FocusOn(closestObstacle.Id);
+
+            }
+
+
             //AssetsManager assetsManager = AssetsManager.GetInstance();
         }
         private void RightMouseDown(System.Drawing.Point point)

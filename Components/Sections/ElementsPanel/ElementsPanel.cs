@@ -6,13 +6,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
+using Hades_Map_Editor.Managers;
 namespace Hades_Map_Editor.Sections
 {
     public class ElementsPanel : Panel, IComponent, IDataFeed, Focusable
     {
         ProjectData data;
         public ElementsList listBox;
+        public TextBox searchBox;
         public Dictionary<int, int> listBoxIndex;
         public ElementsPanel(ProjectData projectData)
         {
@@ -24,11 +25,21 @@ namespace Hades_Map_Editor.Sections
         {
             listBoxIndex = new Dictionary<int, int>();
             Dock = DockStyle.Fill;
-            listBox = new ElementsList(data);
-            
-            Controls.Add(listBox);
-        }
+            listBox = new ElementsList(data) { Dock=DockStyle.Fill};
+            searchBox = new TextBox
+            {
+                Dock = DockStyle.Top
+            };
+            searchBox.TextChanged += SearchBox_TextChanged;
 
+            Controls.Add(listBox);
+            Controls.Add(searchBox);
+        }
+        private void SearchBox_TextChanged(object sender, EventArgs e)
+        {
+            RefreshData();
+            //ApplyFilter(searchBox.Text);
+        }
         public void Populate()
         {
             _ = GetData();
@@ -36,17 +47,25 @@ namespace Hades_Map_Editor.Sections
 
         public void LoadElements()
         {
-            listBox.BeginUpdate();
-            foreach (var obstacle in data.mapThingData.GetActiveObstacles())
+            List<Obstacle> obstaclesToRead;
+            try { obstaclesToRead = FormManager.GetInstance().GetMapPanel().getCanvas().listOfLoadedAssets; } 
+            catch (Exception e)
+            {
+                obstaclesToRead = data.mapThingData.GetActiveObstacles();
+            }
+            listBox.SuspendLayout();
+            foreach (var obstacle in obstaclesToRead)
             {
                 if (data.hiddenGroups.Contains(obstacle.GroupNames[0]))
                 {
                     continue;
                 }
-                listBox.listBoxIndex.Add(listBox.Items.Add(obstacle.Id + ":" + obstacle.Name), obstacle);
+                if (obstacle.Name.IndexOf(searchBox.Text, StringComparison.OrdinalIgnoreCase) >= 0 || obstacle.Id.ToString().IndexOf(searchBox.Text, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    listBox.listBoxIndex.Add(listBox.Items.Add(obstacle.Id + ":" + obstacle.Name), obstacle);
+                }
             }
-            listBox.EndUpdate();
-            Console.WriteLine("Loaded Elements");
+            listBox.ResumeLayout(true);
         }
 
         public async Task GetData()
@@ -56,12 +75,25 @@ namespace Hades_Map_Editor.Sections
                 LoadElements();
             });
         }
-
+        public void UpdateName(int id, string name)
+        {
+            foreach(KeyValuePair<int, Obstacle> kvp in listBox.listBoxIndex)
+            {
+                if (kvp.Value.Id == id)
+                {
+                    listBox.Items[kvp.Key] = id + ":" + name;
+                    listBox.Invalidate();
+                    break;
+                }
+            }
+        }
         public void RefreshData()
         {
+            listBox.BeginUpdate();
             listBox.Items.Clear();
             listBox.listBoxIndex.Clear();
             LoadElements();
+            listBox.EndUpdate();
         }
 
         public void UnFocus()

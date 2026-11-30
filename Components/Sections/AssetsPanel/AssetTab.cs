@@ -58,29 +58,18 @@ namespace Hades_Map_Editor.AssetsSection
 
         public void LoadImages()
         {
-            var x = this.Handle;
-            Task.Run(() =>
+            scrollPanel.SuspendLayout();
+            //using (var semaphore = new SemaphoreSlim(10))
+            for (int i = 0; i < assets.Count; i++)
             {
-                BeginInvoke((Action)(() =>
-                {
-                    for (int i = 0; i < assets.Count; i++)
-                    {
-                        AssetPanel panel = assetsPanel[i];
-                        Asset a = assets[i];
-                        var y = assetsPanel[i].Handle;
-                        Console.WriteLine("Loading: " + i + " / " + assets.Count);
-                        Task.Run(() =>
-                        {
-                            panel.SetImage(a, new Size(wsize, wsize), true);
-                            panel.Refresh();
-                            this.Refresh();
-                            scrollPanel.Refresh();
-
-                        });
-                    }
-                }));
-            });
-
+                AssetPanel panel = assetsPanel[i];
+                Asset a = assets[i];
+                var y = assetsPanel[i].Handle;
+  
+                panel.SetImage(a, new Size(wsize, wsize), false);
+            }
+            scrollPanel.ResumeLayout(true);
+            scrollPanel.Invalidate();
         }
 
 
@@ -93,10 +82,15 @@ namespace Hades_Map_Editor.AssetsSection
                 return;
             }
             curObs.SetAsset(a);
+            curObs.Name = a.name;
             MapPanel map = FormManager.GetInstance().GetMapPanel();
             map.RefreshObstacle(curObs.Id);
             map.FocusOff();
-            map.FocusOn(curObs.Id);
+            map.FocusOnMove(curObs.Id, false);
+            FormManager.GetInstance().GetPropertiesPanel().FocusOn(curObs.Id);
+            //FormManager.GetInstance().GetElementsPanel().RefreshData();
+            FormManager.GetInstance().GetElementsPanel().UpdateName(curObs.Id, curObs.Name);
+            FormManager.GetInstance().GetElementsPanel().FocusOn(curObs.Id);
         }
 
         public void Populate()

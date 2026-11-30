@@ -8,6 +8,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using Hades_Map_Editor.Managers;
 
 namespace Hades_Map_Editor
 {
@@ -22,6 +25,26 @@ namespace Hades_Map_Editor
                 copy = orig.Clone(new Rectangle(cropArea.X, cropArea.Y, cropArea.Width, cropArea.Height), orig.PixelFormat);
             }
             return copy;
+
+        }
+        public static Image LoadTilesheet(AssetsManager manager, string filePath)
+        {
+            if (!manager.tilesheets.TryGetValue(filePath, out var sheet))
+            {
+                using (var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var rawSheet = Image.FromStream(stream, false, false))
+                {
+                    var fastSheet = new Bitmap(rawSheet.Width, rawSheet.Height, PixelFormat.Format32bppPArgb);
+                    using (var g = Graphics.FromImage(fastSheet))
+                    {
+                        g.CompositingMode = CompositingMode.SourceCopy;
+                        g.DrawImage(rawSheet, 0, 0, rawSheet.Width, rawSheet.Height);
+                    }
+                    sheet = fastSheet;
+                    manager.tilesheets.Add(filePath, sheet);
+                }
+            }
+            return sheet;
         }
         /// <summary>
         /// Resize the image to the specified width and height.

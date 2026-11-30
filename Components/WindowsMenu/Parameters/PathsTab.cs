@@ -39,12 +39,12 @@ namespace Hades_Map_Editor.Components.Dialogs
         public void Populate()
         {
             ConfigManager configManager = ConfigManager.GetInstance();
-            //hadesPath.SetText(configManager.GetPath(ConfigType.HadesPath));
-            hadesPath.SetText("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hades");
-            //pythonPath.SetText(configManager.GetPath(ConfigType.PythonPath));
-            pythonPath.SetText("C:\\Users\\rumine\\AppData\\Local\\Programs\\Python\\Python312");
-            //projectPath.SetText(configManager.GetPath(ConfigType.ProjectPath));
-            projectPath.SetText("C:\\Users\\rumine\\Desktop\\HadesMapperProjects");
+            hadesPath.SetText(configManager.GetPath(ConfigType.HadesPath));
+            //hadesPath.SetText("C:\\Program Files (x86)\\Steam\\steamapps\\common\\Hades");
+            pythonPath.SetText(configManager.GetPath(ConfigType.PythonPath));
+            //pythonPath.SetText("C:\\Users\\rumine\\AppData\\Local\\Programs\\Python\\Python312");
+            projectPath.SetText(configManager.GetPath(ConfigType.ProjectPath));
+            //projectPath.SetText("C:\\Users\\rumine\\Desktop\\HadesMapperProjects");
 
             resourcesPath.SetText(configManager.GetPath(ConfigType.ResourcesPath));
 

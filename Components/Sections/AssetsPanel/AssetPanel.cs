@@ -8,14 +8,50 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-
+using System.Drawing.Drawing2D;
 namespace Hades_Map_Editor.AssetsSection
 {
-    public class AssetPanel : Panel, IComponent
+    public class CroppedPictureBox:  PictureBox
+{
+    public Image Tilesheet { get; set; }
+    public Rectangle CropArea { get; set; }
+
+    public CroppedPictureBox()
+    {
+        // Prevents flickering and speeds up rendering
+        this.SetStyle(
+            ControlStyles.AllPaintingInWmPaint |
+            ControlStyles.UserPaint |
+            ControlStyles.OptimizedDoubleBuffer,
+            true);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        if (Tilesheet == null || CropArea.IsEmpty)
+        {
+            base.OnPaint(e);
+            return;
+        }
+
+        // Fast pixel-art / sprite rendering settings
+        e.Graphics.CompositingMode = CompositingMode.SourceOver; // Use SourceCopy if sprites have no transparency
+        e.Graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
+        e.Graphics.PixelOffsetMode = PixelOffsetMode.HighSpeed;
+
+        // Draws ONLY the cropped section directly onto the PictureBox surface
+        e.Graphics.DrawImage(
+            Tilesheet,
+            this.ClientRectangle,
+            CropArea,
+            GraphicsUnit.Pixel);
+    }
+}
+public class AssetPanel : Panel, IComponent
     {
         private Asset _asset;
         public int index;
-        PictureBox picture;
+        CroppedPictureBox picture;
         Label name;
         public bool isSelected = false;
         ContextMenu assetContextMenu;
@@ -32,7 +68,7 @@ namespace Hades_Map_Editor.AssetsSection
 
             name = new Label();
             name.Dock = DockStyle.Bottom;
-            picture = new PictureBox();
+            picture = new CroppedPictureBox();
             picture.SizeMode = PictureBoxSizeMode.AutoSize;
             BorderStyle = BorderStyle.FixedSingle;
 
@@ -58,7 +94,8 @@ namespace Hades_Map_Editor.AssetsSection
         {
             this._asset = a;
             this.name.Text = a.name;
-            picture.Image = a.GetImage(s);
+            picture.Tilesheet = Utility.LoadTilesheet(AssetsManager.GetInstance(), a.assetpath);
+            picture.CropArea = a.GetRect();
             if (refresh)
             {
                 picture.Refresh();
@@ -99,10 +136,8 @@ namespace Hades_Map_Editor.AssetsSection
             FormManager formManager = FormManager.GetInstance();
             formManager.GetAssetsPanel().GetCurrentTab().SelectAsset(this);
             formManager.GetAssetsPanel().GetCurrentTab().SelectAsset(this);
-            Debug.WriteLine(name.Text);
             Refresh();
             Console.WriteLine("Left:" + point.ToString());
-            //AssetsManager assetsManager = AssetsManager.GetInstance();
         }
         private void RightMouseDown(System.Drawing.Point point)
         {
